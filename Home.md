@@ -14,7 +14,7 @@ https://community-scripts.org/scripts/post-pve-install?id=post-pve-install
 
 AdGuard Home is an DNS-based open-source, self-hosted network-wide ad blocker.
 
-Use Alpine Linux since it has a faster creation time and minimal system resource usage.
+_Use Alpine Linux since it has a faster creation time and minimal system resource usage._
 
 https://community-scripts.org/scripts/adguard
 
