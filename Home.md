@@ -247,7 +247,7 @@ sudo nano /etc/fstab
 ```
 
 ```
-PARTUUID=848febb2-4963-4358-a4f5-d9f33e05dd9b /mnt/data ext4 defaults 0 2
+UUID=848febb2-4963-4358-a4f5-d9f33e05dd9b /mnt/data ext4 defaults 0 2
 ```
 
 `UUID=`Tells the system exactly which storage partition to look for.
