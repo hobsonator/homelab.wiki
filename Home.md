@@ -39,9 +39,11 @@ https://community-scripts.org/scripts/adguard
 # Proxy
 
 http://192.168.68.101:81 < Nginx Proxy Manager
+
 http://192.168.68.101:3080 < Fail2Ban-UI
 
 http://192.168.68.101:80 < Nginx Proxy Manager (http)
+
 http://192.168.68.101:443 < Nginx Proxy Manager (https)
 
 Build a Docker VM (Debian 13)
@@ -172,6 +174,12 @@ sudo systemctl enable --now wsdd2
 # Media
 
 https://192.168.68.102:9443 < portainer
+https://192.168.68.102:8096 < jellyfin
+https://192.168.68.102:8080 < qbittorrent
+https://192.168.68.102:8080 < qbittorrent
+https://192.168.68.102:8080 < qbittorrent
+https://192.168.68.102:8080 < qbittorrent
+https://192.168.68.102:8080 < qbittorrent
 
 Build a Docker VM (Debian 13)
 
