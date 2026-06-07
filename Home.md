@@ -80,3 +80,24 @@ Log into your VM via SSH or the Proxmox Console. The VM will see the new disk, b
 1. Find the disk name (it will usually be sdb or vdb if it's a secondary drive)
 
 `lsblk`
+
+2. Format the disk with the standard Linux ext4 filesystem (replace sdb with your actual drive name from the previous step)
+
+`sudo mkfs.ext4 /dev/sdb`
+
+3. Create a target folder where you want this storage to appear (e.g., /mnt/data)
+
+`sudo mkdir -p /mnt/data`
+
+4. Get the disk's unique ID (UUID) to ensure it mounts safely on every boot
+
+`sudo blkid /dev/sdb`
+
+5. Configure permanent mounting by opening the filesystem table
+
+`sudo nano /etc/fstab`
+
+6. Test the mount to ensure there are no syntax errors in your file
+
+`sudo mount -a`
+
