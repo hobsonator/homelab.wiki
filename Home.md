@@ -20,7 +20,7 @@ Before Proxmox can give a virtual disk to your Debian VM, it needs to claim the 
 4. Select your new, empty disk from the list
 5. Click Wipe Disk at the top (this ensures no leftover partition tables cause issues).
 6. Go to Disks -> Directory.
-Click Create: Direcotry (or Create: ZFS), name it (e.g., local-data), and select your wiped disk.
+Click Create: Directory (or Create: ZFS), name it (e.g., local-data), and select your wiped disk.
 
 # AdGuard
 
@@ -38,9 +38,41 @@ _Docker is a platform that runs applications inside lightweight, isolated contai
 
 https://community-scripts.org/scripts/docker-vm
 
-Change root password
+Build a Docker VM (Debian 13)
 
-`passwd`
+https://community-scripts.org/scripts/docker-vm
+
+Change the root password
+
+```
+passwd
+```
+
+Create a non root user with sudo privileges
+
+1. Create the user
+
+```
+adduser newusername
+```
+
+2. Grant sudo access
+
+```
+usermod -aG sudo newusername
+```
+
+3. Add your user to the Docker group:
+
+```
+sudo usermod -aG docker $USER
+```
+
+4. Active the group changes
+
+```
+newgrp docker
+```
 
 # Media
 
@@ -50,25 +82,35 @@ https://community-scripts.org/scripts/docker-vm
 
 Change the root password
 
-`passwd`
+```
+passwd
+```
 
 Create a non root user with sudo privileges
 
 1. Create the user
 
-`adduser newusername`
+```
+adduser newusername
+```
 
 2. Grant sudo access
 
-`usermod -aG sudo newusername`
+```
+usermod -aG sudo newusername
+```
 
 3. Add your user to the Docker group:
 
-`sudo usermod -aG docker $USER`
+```
+sudo usermod -aG docker $USER
+```
 
 4. Active the group changes
 
-`newgrp docker`
+```
+newgrp docker
+```
 
 ## Add the Disk to your VM
 
@@ -87,25 +129,37 @@ Log into your VM via SSH or the Proxmox Console. The VM will see the new disk, b
 
 1. Find the disk name (it will usually be sdb or vdb if it's a secondary drive)
 
-`lsblk`
+```
+lsblk
+```
 
 2. Format the disk with the standard Linux ext4 filesystem (replace sdb with your actual drive name from the previous step)
 
-`sudo mkfs.ext4 /dev/sdb`
+```
+sudo mkfs.ext4 /dev/sdb
+```
 
 3. Create a target folder where you want this storage to appear (e.g., /mnt/data)
 
-`sudo mkdir -p /mnt/data`
+```
+sudo mkdir -p /mnt/data
+```
 
 4. Get the disk's unique ID (UUID) to ensure it mounts safely on every boot
 
-`sudo blkid /dev/sdb`
+```
+sudo blkid /dev/sdb
+```
 
 5. Configure permanent mounting by opening the filesystem table
 
-`sudo nano /etc/fstab`
+```
+sudo nano /etc/fstab
+```
 
-`UUID=848febb2-4963-4358-a4f5-d9f33e05dd9b /mnt/data ext4 defaults 0 2`
+```
+UUID=848febb2-4963-4358-a4f5-d9f33e05dd9b /mnt/data ext4 defaults 0 2
+```
 
 `UUID=`Tells the system exactly which storage partition to look for.
 
@@ -122,7 +176,9 @@ Log into your VM via SSH or the Proxmox Console. The VM will see the new disk, b
 
 6. Test the mount to ensure there are no syntax errors in your file
 
-`sudo mount -a`
+```
+sudo mount -a
+```
 
 ## Create network shares
 
@@ -130,11 +186,15 @@ _To share files between a Debian 13 system and Windows, you will use Samba._
 
 1. Install Samba on Debian
 
-`sudo apt update && sudo apt install samba -y`
+```
+sudo apt update && sudo apt install samba -y
+```
 
 2. Create the Shared Directory
 
-`sudo mkdir -p /opt/docker`
+```
+sudo mkdir -p /opt/docker
+```
 
 3. Create a Samba User
 
@@ -159,7 +219,9 @@ sudo mv smb.conf smb.conf.old
 
 6. Configure the Samba Configuration File
 
-`sudo nano smb.conf`
+```
+sudo nano smb.conf
+```
 
 ```
 [global]
@@ -198,16 +260,24 @@ sudo mv smb.conf smb.conf.old
    guest ok = no
 ```
 
-`sudo systemctl restart samba`
+```
+sudo systemctl restart samba
+```
 
 7. Validate that your configuration is error-free by running
 
-`testparm`
+```
+testparm
+```
 
 8. Enable Network Discovery on Windows
 
-`sudo apt update && sudo apt install wsdd2 -y`
+```
+sudo apt update && sudo apt install wsdd2 -y
+```
 
 9. Start and Enable the Service
 
-`sudo systemctl enable --now wsdd2`
+```
+sudo systemctl enable --now wsdd2
+```
