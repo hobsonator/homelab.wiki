@@ -103,14 +103,13 @@ sudo mkdir -p /opt/docker
 3. Create a Samba User
 
 ```
-sudo adduser share
-sudo smbpasswd -a share
+sudo smbpasswd -a newusername
 ```
 
 4. Set Proper Permissions
 
 ```
-sudo chown -R share:share /opt/docker
+sudo chown -R newusername:newusername /opt/docker
 ```
 
 5. Create a backup of the default configuration
@@ -137,8 +136,8 @@ sudo nano /etc/samba/smb.conf
 
 [docker]
    path = /opt/docker
-   force user = share
-   force group = share
+   force user = newusername
+   force group = newusername
    create mask = 0774
    force create mode = 0774
    directory mask = 0775
@@ -314,15 +313,14 @@ sudo mkdir -p /opt/docker
 3. Create a Samba User
 
 ```
-sudo adduser share
-sudo smbpasswd -a share
+sudo smbpasswd -a newusername
 ```
 
 4. Set Proper Permissions
 
 ```
-sudo chown -R share:share /opt/docker
-sudo chown -R share:share /mnt/data
+sudo chown -R newusername:newusername /opt/docker
+sudo chown -R newusername:newusername /mnt/data
 ```
 
 5. Create a backup of the default configuration
@@ -349,8 +347,8 @@ sudo nano /etc/samba/smb.conf
 
 [data]
    path = /mnt/data
-   force user = share
-   force group = share
+   force user = newusername
+   force group = newusername
    create mask = 0774
    force create mode = 0774
    directory mask = 0775
@@ -362,8 +360,8 @@ sudo nano /etc/samba/smb.conf
 
 [docker]
    path = /opt/docker
-   force user = share
-   force group = share
+   force user = newusername
+   force group = newusername
    create mask = 0774
    force create mode = 0774
    directory mask = 0775
