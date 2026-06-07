@@ -322,7 +322,7 @@ sudo nano /etc/samba/smb.conf
    hosts deny = 0.0.0.0/0
 
 [data]
-   path = /mgt/data
+   path = /mnt/data
    force user = share
    force group = share
    create mask = 0774
