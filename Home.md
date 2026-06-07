@@ -67,7 +67,7 @@ usermod -aG sudo newusername
 3. Add your user to the Docker group:
 
 ```
-sudo usermod -aG docker $USER
+sudo usermod -aG docker newusername
 ```
 
 4. Active the group changes
@@ -105,7 +105,7 @@ usermod -aG sudo newusername
 3. Add your user to the Docker group:
 
 ```
-sudo usermod -aG docker $USER
+sudo usermod -aG docker newusername
 ```
 
 4. Active the group changes
