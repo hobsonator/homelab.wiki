@@ -213,14 +213,13 @@ sudo chown -R media:media /mnt/data
 5. Create a backup of the default configuration
 
 ```
-cd /etc/samba
-sudo mv smb.conf smb.conf.old
+sudo mv /etc/samba/smb.conf /etc/samba/smb.conf.$(date +%Y%m%d-%H%M%S)
 ```
 
 6. Configure the Samba Configuration File
 
 ```
-sudo nano smb.conf
+sudo nano /etc/samba/smb.conf
 ```
 
 ```
