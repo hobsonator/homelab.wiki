@@ -76,6 +76,93 @@ sudo usermod -aG docker newusername
 newgrp docker
 ```
 
+## Create network shares
+
+_To share files between a Debian 13 system and Windows, you will use Samba._
+
+1. Install Samba on Debian
+
+```
+sudo apt update && sudo apt install samba -y
+```
+
+2. Create the Shared Directory
+
+```
+sudo mkdir -p /opt/docker
+```
+
+3. Create a Samba User
+
+```
+sudo adduser proxy
+sudo smbpasswd -a proxy
+```
+
+4. Set Proper Permissions
+
+```
+sudo chown -R proxy:proxy /opt/docker
+```
+
+5. Create a backup of the default configuration
+
+```
+sudo mv /etc/samba/smb.conf /etc/samba/smb.conf.$(date +%Y%m%d-%H%M%S)
+```
+
+6. Configure the Samba Configuration File
+
+```
+sudo nano /etc/samba/smb.conf
+```
+
+```
+[global]
+   server string = Proxy
+   workgroup = WORKGROUP
+   security = user
+   map to guest = Bad User
+   name resolve order = bcast host
+   hosts allow = 192.168.0.0/16 10.0.0.0/8 172.16.0.0/12
+   hosts deny = 0.0.0.0/0
+
+[docker]
+   path = /opt/docker
+   force user = media
+   force group = media
+   create mask = 0774
+   force create mode = 0774
+   directory mask = 0775
+   force directory mode = 0775
+   browseable = yes
+   writable = yes
+   read only = no
+   guest ok = no
+```
+
+```
+sudo systemctl restart samba
+```
+
+7. Validate that your configuration is error-free by running
+
+```
+testparm
+```
+
+8. Enable Network Discovery on Windows
+
+```
+sudo apt update && sudo apt install wsdd2 -y
+```
+
+9. Start and Enable the Service
+
+```
+sudo systemctl enable --now wsdd2
+```
+
 # Media
 
 Build a Docker VM (Debian 13)
