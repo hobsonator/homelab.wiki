@@ -26,6 +26,10 @@ Click Create: Directory (or Create: ZFS), name it (e.g., local-data), and select
 
 # AdGuard
 
+http://192.168.68.100:3000 < Initial setup wizard port
+
+http://192.168.68.100
+
 AdGuard Home is an DNS-based open-source, self-hosted network-wide ad blocker.
 
 _Use Alpine Linux since it has a faster creation time and minimal system resource usage._
