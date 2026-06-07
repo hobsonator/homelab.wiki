@@ -1,5 +1,7 @@
 # Proxmox
 
+https://192.168.68.99:8006
+
 Proxmox is an open‑source virtualization platform that lets you run virtual machines and Linux containers on a single server with an easy web interface.
 
 Create a USB flash drive: https://pve.proxmox.com/wiki/Prepare_Installation_Media and boot your machine from the USB.
@@ -34,11 +36,7 @@ https://community-scripts.org/scripts/adguard
 
 Build a Docker VM (Debian 13)
 
-_Docker is a platform that runs applications inside lightweight, isolated containers so they work the same on any system._
-
-https://community-scripts.org/scripts/docker-vm
-
-Build a Docker VM (Debian 13)
+_Docker is a platform that runs applications inside lightweight, isolated containers so they work_
 
 https://community-scripts.org/scripts/docker-vm
 
