@@ -131,8 +131,8 @@ _To share files between a Debian 13 system and Windows, you will use Samba._
 3. Set Proper Permissions
 
 ```
-sudo chown -R $USER:$USER /srv/samba/share
-sudo chmod -R 775 /srv/samba/share
+sudo chown -R $USER:$USER /opt/docker
+sudo chmod -R 775 /opt/docker
 ```
 
 4. Create a Samba User
