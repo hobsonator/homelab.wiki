@@ -115,3 +115,53 @@ Log into your VM via SSH or the Proxmox Console. The VM will see the new disk, b
 6. Test the mount to ensure there are no syntax errors in your file
 
 `sudo mount -a`
+
+## Create network shares
+
+_To share files between a Debian 13 system and Windows, you will use Samba._
+
+1. Install Samba on Debian
+
+`sudo apt update
+sudo apt install samba -y`
+
+2. Create the Shared Directory
+
+`sudo mkdir -p /opt/docker`
+
+3. Set Proper Permissions
+
+`sudo chown -R $USER:$USER /srv/samba/share`
+`sudo chmod -R 775 /srv/samba/share`
+
+4. Create a Samba User
+
+`sudo adduser media`
+`sudo smbpasswd -a media`
+
+5. Configure the Samba Configuration File
+
+`sudo nano /etc/samba/smb.conf`
+
+```
+[Docker]
+   path = /opt/docker
+   browseable = yes
+   read only = no
+   guest ok = no
+   valid users = media
+   create mask = 0775
+   directory mask = 0775
+[Data]
+   path = /mnt/data
+   browseable = yes
+   read only = no
+   guest ok = no
+   valid users = media
+   create mask = 0775
+   directory mask = 0775
+```
+
+6. Validate that your configuration is error-free by running
+
+`testparm`
