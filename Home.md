@@ -131,14 +131,16 @@ _To share files between a Debian 13 system and Windows, you will use Samba._
 3. Set Proper Permissions
 
 ```
-sudo chown -R $USER:$USER /opt/docker
+sudo chown -R media:media /opt/docker
 sudo chmod -R 775 /opt/docker
 ```
 
 4. Create a Samba User
 
-`sudo adduser media`
-`sudo smbpasswd -a media`
+```
+sudo adduser media
+sudo smbpasswd -a media
+```
 
 5. Configure the Samba Configuration File
 
@@ -166,3 +168,11 @@ sudo chmod -R 775 /opt/docker
 6. Validate that your configuration is error-free by running
 
 `testparm`
+
+7. Enable Network Discovery on Windows
+
+`sudo apt update && sudo apt install wsdd2 -y`
+
+8. Start and Enable the Service
+
+`sudo systemctl enable --now wsdd2`
