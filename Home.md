@@ -122,8 +122,7 @@ _To share files between a Debian 13 system and Windows, you will use Samba._
 
 1. Install Samba on Debian
 
-`sudo apt update
-sudo apt install samba -y`
+`sudo apt update && sudo apt install samba -y`
 
 2. Create the Shared Directory
 
