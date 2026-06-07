@@ -174,13 +174,21 @@ sudo systemctl enable --now wsdd2
 # Media
 
 https://192.168.68.102:9443 < portainer
+
 https://192.168.68.102:8096 < jellyfin
+
 https://192.168.68.102:8080 < qbittorrent
+
 https://192.168.68.102:9696 < prowlarr
+
 https://192.168.68.102:3001 < gluetun-webui
+
 https://192.168.68.102:8989 < sonarr
+
 https://192.168.68.102:7878 < radarr
+
 https://192.168.68.102:5055 < seerr
+
 https://192.168.68.102:8097 < jellystat
 
 Build a Docker VM (Debian 13)
