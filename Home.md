@@ -10,6 +10,18 @@ _This script provides options for managing Proxmox VE repositories, including di
 
 https://community-scripts.org/scripts/post-pve-install?id=post-pve-install
 
+## Wipe and Prepare the Disk in Proxmox
+
+Before Proxmox can give a virtual disk to your Debian VM, it needs to claim the raw drive.
+
+1. Log into your Proxmox Web UI.
+2. Click on your Proxmox Node name in the left-hand column.
+3. Expand the Disks menu in the center column.
+4. Select your new, empty disk from the list
+5. Click Wipe Disk at the top (this ensures no leftover partition tables cause issues).
+6. Go to Disks -> Directory.
+Click Create: Direcotry (or Create: ZFS), name it (e.g., local-data), and select your wiped disk.
+
 # AdGuard
 
 AdGuard Home is an DNS-based open-source, self-hosted network-wide ad blocker.
