@@ -97,7 +97,21 @@ Log into your VM via SSH or the Proxmox Console. The VM will see the new disk, b
 
 `sudo nano /etc/fstab`
 
+`UUID=848febb2-4963-4358-a4f5-d9f33e05dd9b /mnt/data ext4 defaults 0 2`
+
+`UUID=`Tells the system exactly which storage partition to look for.
+
+`/mnt/data` The folder destination where the drive contents will appear.
+
+`ext4`:The filesystem type you used when formatting the drive.
+
+`defaults` Applies standard read/write permissions and boot settings.
+
+`0` Disables the old Dump backup utility.
+
+`2` Tells the system to check this drive for errors after the root drive during boot.
+
+
 6. Test the mount to ensure there are no syntax errors in your file
 
 `sudo mount -a`
-
