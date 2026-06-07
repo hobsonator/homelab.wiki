@@ -165,6 +165,8 @@ sudo systemctl enable --now wsdd2
 
 # Media
 
+https://192.168.68.102:9443 < portainer
+
 Build a Docker VM (Debian 13)
 
 https://community-scripts.org/scripts/docker-vm
