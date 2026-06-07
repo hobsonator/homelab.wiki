@@ -62,6 +62,14 @@ Create a non root user with sudo privileges
 
 `usermod -aG sudo newusername`
 
+3. Add your user to the Docker group:
+
+`sudo usermod -aG docker $USER`
+
+4. Active the group changes
+
+`newgrp docker`
+
 ## Add the Disk to your VM
 
 Now that Proxmox owns the storage pool, you can allocate space to the VM.
