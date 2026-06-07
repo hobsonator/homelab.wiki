@@ -38,6 +38,12 @@ https://community-scripts.org/scripts/adguard
 
 # Proxy
 
+http://192.168.68.101:81 < Nginx Proxy Manager
+http://192.168.68.101:3080 < Fail2Ban-UI
+
+http://192.168.68.101:80 < Nginx Proxy Manager (http)
+http://192.168.68.101:443 < Nginx Proxy Manager (https)
+
 Build a Docker VM (Debian 13)
 
 _Docker is a platform that runs applications inside lightweight, isolated containers so they work_
