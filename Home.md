@@ -81,7 +81,7 @@ Now that Proxmox owns the storage pool, you can allocate space to the VM.
 5. Set the Disk size to whatever capacity you want to give this VM.
 6. Leave the rest as default and click Add.
 
-## Format and Mount the Disk Inside Debian 13
+## Format and Mount the Disk
 
 Log into your VM via SSH or the Proxmox Console. The VM will see the new disk, but it needs a filesystem before you can use it.
 
