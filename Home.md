@@ -128,19 +128,20 @@ _To share files between a Debian 13 system and Windows, you will use Samba._
 
 `sudo mkdir -p /opt/docker`
 
-3. Set Proper Permissions
-
-```
-sudo chown -R media:media /opt/docker
-sudo chmod -R 775 /opt/docker
-```
-
-4. Create a Samba User
+3. Create a Samba User
 
 ```
 sudo adduser media
 sudo smbpasswd -a media
 ```
+
+4. Set Proper Permissions
+
+```
+sudo chown -R media:media /opt/docker
+sudo chown -R media:media /mnt/data
+```
+
 5. Create a backup of the default configuration
 
 ```
@@ -188,6 +189,8 @@ sudo mv smb.conf smb.conf.old
    read only = no
    guest ok = no
 ```
+
+`sudo systemctl restart samba`
 
 7. Validate that your configuration is error-free by running
 
