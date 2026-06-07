@@ -141,38 +141,62 @@ sudo chmod -R 775 /opt/docker
 sudo adduser media
 sudo smbpasswd -a media
 ```
-
-5. Configure the Samba Configuration File
-
-`sudo nano /etc/samba/smb.conf`
+5. Create a backup of the default configuration
 
 ```
-[Docker]
+cd /etc/samba
+sudo mv smb.conf smb.conf.old
+```
+
+6. Configure the Samba Configuration File
+
+`sudo nano smb.conf`
+
+```
+[global]
+   server string = Media
+   workgroup = WORKGROUP
+   security = user
+   map to guest = Bad User
+   name resolve order = bcast host
+   hosts allow = 192.168.0.0/16 10.0.0.0/8 172.16.0.0/12
+   hosts deny = 0.0.0.0/0
+
+[data]
+   path = /mgt/data
+   force user = media
+   force group = media
+   create mask = 0774
+   force create mode = 0774
+   directory mask = 0775
+   force directory mode = 0775
+   browseable = yes
+   writable = yes
+   read only = no
+   guest ok = no
+
+[docker]
    path = /opt/docker
+   force user = media
+   force group = media
+   create mask = 0774
+   force create mode = 0774
+   directory mask = 0775
+   force directory mode = 0775
    browseable = yes
+   writable = yes
    read only = no
    guest ok = no
-   valid users = media
-   create mask = 0775
-   directory mask = 0775
-[Data]
-   path = /mnt/data
-   browseable = yes
-   read only = no
-   guest ok = no
-   valid users = media
-   create mask = 0775
-   directory mask = 0775
 ```
 
-6. Validate that your configuration is error-free by running
+7. Validate that your configuration is error-free by running
 
 `testparm`
 
-7. Enable Network Discovery on Windows
+8. Enable Network Discovery on Windows
 
 `sudo apt update && sudo apt install wsdd2 -y`
 
-8. Start and Enable the Service
+9. Start and Enable the Service
 
 `sudo systemctl enable --now wsdd2`
