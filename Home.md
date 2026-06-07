@@ -48,9 +48,19 @@ Build a Docker VM (Debian 13)
 
 https://community-scripts.org/scripts/docker-vm
 
-Change root password
+Change the root password
 
 `passwd`
+
+Create a non root user with sudo privileges
+
+1. Create the user
+
+`adduser newusername`
+
+2. Grant sudo access
+
+`usermod -aG sudo newusername`
 
 ## Add the Disk to your VM
 
@@ -62,3 +72,11 @@ Now that Proxmox owns the storage pool, you can allocate space to the VM.
 4. Set the Storage dropdown to the new pool you just created (e.g., local-data).
 5. Set the Disk size to whatever capacity you want to give this VM.
 6. Leave the rest as default and click Add.
+
+## Format and Mount the Disk Inside Debian 13
+
+Log into your VM via SSH or the Proxmox Console. The VM will see the new disk, but it needs a filesystem before you can use it.
+
+1. Find the disk name (it will usually be sdb or vdb if it's a secondary drive)
+
+`lsblk`
