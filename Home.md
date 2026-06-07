@@ -32,10 +32,25 @@ https://community-scripts.org/scripts/adguard
 
 # Proxy
 
-Build a Docker VM 
+Build a Docker VM (Debian 13)
 
 _Docker is a platform that runs applications inside lightweight, isolated containers so they work the same on any system._
 
-https://community-scripts.org/scripts/docker-vm1
+https://community-scripts.org/scripts/docker-vm
 
 # Media
+
+Build a Docker VM (Debian 13)
+
+https://community-scripts.org/scripts/docker-vm
+
+## Add the Disk to your VM
+
+Now that Proxmox owns the storage pool, you can allocate space to the VM.
+
+1. Click on your Debian 13 VM in the left sidebar.
+2. Go to the Hardware tab in the center column.
+3. Click Add -> Hard Disk.
+4. Set the Storage dropdown to the new pool you just created (e.g., local-data).
+5. Set the Disk size to whatever capacity you want to give this VM.
+6. Leave the rest as default and click Add.
