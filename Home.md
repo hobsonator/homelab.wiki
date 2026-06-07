@@ -38,17 +38,25 @@ _Docker is a platform that runs applications inside lightweight, isolated contai
 
 https://community-scripts.org/scripts/docker-vm
 
+Change root password
+
+`passwd`
+
 # Media
 
 Build a Docker VM (Debian 13)
 
 https://community-scripts.org/scripts/docker-vm
 
+Change root password
+
+`passwd`
+
 ## Add the Disk to your VM
 
 Now that Proxmox owns the storage pool, you can allocate space to the VM.
 
-1. Click on your Debian 13 VM in the left sidebar.
+1. Click on your VM in the left sidebar.
 2. Go to the Hardware tab in the center column.
 3. Click Add -> Hard Disk.
 4. Set the Storage dropdown to the new pool you just created (e.g., local-data).
