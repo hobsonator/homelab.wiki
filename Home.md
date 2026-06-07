@@ -183,7 +183,7 @@ http://192.168.68.102:9696 < prowlarr
 
 http://192.168.68.102:3001 < gluetun-webui
 
-htts://192.168.68.102:8989 < sonarr
+http://192.168.68.102:8989 < sonarr
 
 http://192.168.68.102:7878 < radarr
 
