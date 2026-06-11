@@ -172,7 +172,7 @@ sudo systemctl enable --now wsdd2
 
 # Media
 
-https://192.168.68.102:9443 < portainer
+http://192.168.68.102:9000< portainer
 
 http://192.168.68.102:8096 < jellyfin
 
