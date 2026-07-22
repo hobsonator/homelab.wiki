@@ -34,15 +34,13 @@ Click Create: Directory (or Create: ZFS), name it (e.g., local-data), and select
 apk update && apk add curl
 ```
 
-4. Setup port forwarding for subnet routing
-
-4.1 Run this on PVE host
-4.2 Run this on LCX guest
+4. Setup port forwarding for subnet routing (run this on LXC)
 
 ```
-echo 'net.ipv4.ip_forward = 1' | tee -a /etc/sysctl.d/99-tailscale.conf
-echo 'net.ipv6.conf.all.forwarding = 1' | tee -a /etc/sysctl.d/99-tailscale.conf
-sysctl -p /etc/sysctl.d/99-tailscale.conf
+echo 'net.ipv4.ip_forward = 1' >> /etc/sysctl.conf
+echo 'net.ipv6.conf.all.forwarding = 1' >> /etc/sysctl.conf
+sysctl -p /etc/sysctl.conf
+rc-update add sysctl boot
 ```
 
 5. Install Tailscale
