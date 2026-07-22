@@ -1,6 +1,6 @@
 # Proxmox
 
-https://192.168.68.99:8006
+https://192.168.68.91:8006
 
 Proxmox is an open‑source virtualization platform that lets you run virtual machines and Linux containers on a single server with an easy web interface.
 
@@ -11,18 +11,6 @@ Post install, use the PVE Post Install scripts.
 _This script provides options for managing Proxmox VE repositories, including disabling the Enterprise Repo, adding or correcting PVE sources, enabling the No-Subscription Repo, adding the test Repo, disabling the subscription nag, updating Proxmox VE, and rebooting the system._
 
 https://community-scripts.org/scripts/post-pve-install?id=post-pve-install
-
-## Wipe and Prepare the Disk in Proxmox
-
-Before Proxmox can give a virtual disk to your Debian VM, it needs to claim the raw drive.
-
-1. Log into your Proxmox Web UI.
-2. Click on your Proxmox Node name in the left-hand column.
-3. Expand the Disks menu in the center column.
-4. Select your new, empty disk from the list
-5. Click Wipe Disk at the top (this ensures no leftover partition tables cause issues).
-6. Go to Disks -> Directory.
-Click Create: Directory (or Create: ZFS), name it (e.g., local-data), and select your wiped disk.
 
 # Tailscale
 
