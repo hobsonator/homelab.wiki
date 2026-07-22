@@ -59,6 +59,8 @@ https://community-scripts.org/scripts/adguard
 
 # Proxy
 
+http://192.168.68.101:9000 < Portainer
+
 http://192.168.68.101:81 < Nginx Proxy Manager
 
 http://192.168.68.101:3080 < Fail2Ban-UI
@@ -242,7 +244,7 @@ ignoreip = 192.168.68.0/22 202.128.113.232
 
 # Media
 
-http://192.168.68.102:9000< portainer
+http://192.168.68.102:9001 < portainer agent
 
 http://192.168.68.102:8096 < jellyfin
 
