@@ -203,6 +203,55 @@ sudo apt update && sudo apt install wsdd2 -y
 sudo systemctl enable --now wsdd2
 ```
 
+# Fail2ban
+
+npm-fallback
+
+filter
+```
+[Definition]
+
+failregex = \[Client <HOST>\]
+```
+jail
+```
+[npm-fallback]
+
+enabled  = true
+port     = http,https
+logpath  = /var/log/npm/fallback_http_access.log
+
+maxretry = 1
+findtime = 30m
+bantime  = -1
+
+ignoreip = 192.168.68.0/22 202.128.113.232
+```
+
+npm-jellyfin
+
+filter
+```
+[Definition]
+
+# Matches specified 4xx/5xx HTTP errors, and extracts the client IP
+failregex = ^.*?- (?:400|401|403|404|405|499|502|503|504) (?:400|401|403|404|405|499|502|503|504) -.*?\[Client <HOST>\]
+```
+jail
+```
+[npm-jellyfin]
+
+enabled  = true
+port     = http,https
+logpath  = /var/log/npm/proxy-host-6_access.log
+
+maxretry = 5
+findtime = 30m
+bantime  = -1
+
+ignoreip = 192.168.68.0/22 202.128.113.232
+```
+
 # Media
 
 http://192.168.68.102:9000< portainer
