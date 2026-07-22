@@ -24,6 +24,41 @@ Before Proxmox can give a virtual disk to your Debian VM, it needs to claim the 
 6. Go to Disks -> Directory.
 Click Create: Directory (or Create: ZFS), name it (e.g., local-data), and select your wiped disk.
 
+# Tailscale
+
+1. Create LXC
+2. Go to Resource > Add Device Passthrough and add `/dev/net/tun`
+3. Install curl
+
+```
+apk update && apk add curl
+```
+
+4. Setup port forwarding for subnet routing
+
+4.1 Run this on PVE host
+4.2 Run this on LCX guest
+
+```
+echo 'net.ipv4.ip_forward = 1' | tee -a /etc/sysctl.conf
+echo 'net.ipv6.conf.all.forwarding = 1' | tee -a /etc/sysctl.conf
+sysctl -p /etc/sysctl.conf
+```
+
+5. Install Tailscale
+
+```
+curl -fsSL https://tailscale.com/install.sh | sh
+```
+
+6. Start Tailscale
+
+```
+tailscale up --advertise-exit-node --advertise-routes=192.168.68.0/22
+```
+
+7. Approve in Tailscale console.
+
 # AdGuard
 
 http://192.168.68.100:3000 < Initial setup wizard port
