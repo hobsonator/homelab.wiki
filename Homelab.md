@@ -12,38 +12,89 @@ _This script provides options for managing Proxmox VE repositories, including di
 
 https://community-scripts.org/scripts/post-pve-install?id=post-pve-install
 
+
 # Tailscale
 
 1. Create LXC
 2. Go to Resource > Add Device Passthrough and add `/dev/net/tun`
-3. Install curl
 
-```
-apk update && apk add curl
+To prevent performance bottlenecks and ensure advanced networking features work properly, specific system configurations must be adjusted prior to completing the Tailscale setup.
+
+## 1. Kernel Optimization & Prerequisites
+
+### Enable IP Forwarding
+By default, Linux disables packet forwarding between interfaces. This must be enabled for subnet routing and exit nodes to function properly.
+
+Run the following commands to create a persistent sysctl configuration file and apply the changes immediately:
+
+```bash
+echo 'net.ipv4.ip_forward = 1' | sudo tee -a /etc/sysctl.d/99-tailscale.conf
+echo 'net.ipv6.conf.all.forwarding = 1' | sudo tee -a /etc/sysctl.d/99-tailscale.conf
+sudo sysctl -p /etc/sysctl.d/99-tailscale.conf
 ```
 
-4. Setup port forwarding for subnet routing (run this on LXC)
+#### Optimize UDP GRO Forwarding
+To improve UDP packet throughput capability, configure Generic Receive Offload (GRO) on your primary network interface (e.g., `eth0`). 
 
-```
-echo 'net.ipv4.ip_forward = 1' >> /etc/sysctl.conf
-echo 'net.ipv6.conf.all.forwarding = 1' >> /etc/sysctl.conf
-sysctl -p /etc/sysctl.conf
-rc-update add sysctl boot
+First, install the network utility tool:
+
+```bash
+sudo apt install ethtool -y
 ```
 
-5. Install Tailscale
+Next, create a persistent systemd one-shot service to maintain this configuration across system reboots:
 
+```bash
+sudo nano /etc/systemd/system/tailscale-udp-gro.service
 ```
+
+Paste the following service configuration file:
+
+```ini
+[Unit]
+Description=Fix UDP GRO forwarding for Tailscale
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/ethtool -K eth0 rx-udp-gro-forwarding on rx-gro-list off
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Reload systemd daemon components, register the configuration, and start the service instance:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable tailscale-udp-gro.service
+sudo systemctl start tailscale-udp-gro.service
+```
+
+Verify that the systemd service successfully completed its task:
+
+```bash
+sudo systemctl status tailscale-udp-gro.service
+```
+
+## 2. Installation
+
+Deploy the Tailscale daemon utilizing the official automated installation pipeline script:
+
+```bash
 curl -fsSL https://tailscale.com/install.sh | sh
 ```
 
-6. Start Tailscale
+## 3. Initialization & Subnet Routing
 
-```
-tailscale up --advertise-exit-node --advertise-routes=192.168.68.0/22
+Initialize the service instance by authenticating the node, advertising it as an network exit node, and exposing the specified local subnet boundaries:
+
+```bash
+sudo tailscale up --advertise-exit-node --advertise-routes=192.168.68.0/22
 ```
 
-7. Approve in Tailscale console.
+*Note: Verify that your primary network adapter interface identifier corresponds exactly with `eth0` in the systemd section, and modify the target network notation parameter `192.168.68.0/22` to match your environment's layout.*
 
 # AdGuard
 
@@ -464,4 +515,213 @@ sudo apt update && sudo apt install wsdd2 -y
 
 ```
 sudo systemctl enable --now wsdd2
+```
+
+# Shared Storage Setup (LVM-Thin & NFS)
+
+This guide covers creating a thin-provisioned storage volume on the Proxmox VE host, exporting it via NFS, and mounting it persistently on a client virtual machine or container.
+
+## 1. Host Configuration (Proxmox VE)
+
+Run these steps on the PVE host machine to provision the block storage and initialize the NFS kernel server export daemon.
+
+### Provision LVM-Thin Volume
+Create a 1TB thin-provisioned logical volume, format it with the Ext4 file system, and configure a persistent local mount point:
+
+```bash
+# Create the 1000GB thin volume inside the existing hdd-thin pool
+lvcreate -V 1000G --thinpool hdd-thin -n media hdd-thin
+
+# Format the newly created logical block volume
+mkfs.ext4 /dev/hdd-thin/media
+
+# Build target mount directory and attach the storage boundary
+mkdir -p /mnt/media
+mount /dev/hdd-thin/media /mnt/media
+
+# Append entry to fstab file to ensure persistent local mounting across reboots
+echo "/dev/hdd-thin/media /mnt/media ext4 defaults 0 2" >> /etc/fstab
+```
+
+### Install and Configure NFS Share
+Install the network file system kernel components and explicitly allow the designated client IP address access permissions:
+
+```bash
+# Refresh system repositories and pull down the nfs server application packages
+apt update && apt install nfs-kernel-server -y
+
+# Open the network share configuration file
+nano /etc/exports
+```
+
+Append the export configuration rules line detailing the path map and client constraints:
+
+```text
+/mnt/media 192.168.68.102(rw,sync,no_subtree_check,no_root_squash)
+```
+
+Apply the modifications, launch the server instance process, and run a localized validation check:
+
+```bash
+# Reload the export definitions configuration layout structure tables
+exportfs -rav
+
+# Register and force-start the system daemon initialization processes
+systemctl enable --now nfs-server
+
+# Verify the network directory paths are correctly exported locally
+showmount -e localhost
+```
+
+## 2. Client Configuration
+
+Execute these target procedures inside the recipient workspace terminal framework configuration context (IP: `192.168.68.102`) to consume the remote network storage export.
+
+### Prepare & Mount Storage Target
+Install the baseline communication client structures, mapping coordinates, and establish initial network drive connections:
+
+```bash
+# Synchronize indices and pull down basic cluster utilities
+apt update && apt install nfs-common -y
+
+# Perform a quick manual runtime attachment validation test
+mount -t nfs -o rw 192.168.68.91:/mnt/media /mnt/data
+```
+
+### Configure Persistent Automount
+Update the system mount profiles configuration layout file mapping to handle robust connection losses or early boot sequencing gracefully:
+
+```bash
+nano /etc/fstab
+```
+
+Append the network storage attachment profile definition block entry rule syntax:
+
+```text
+192.168.68.91:/mnt/media /mnt/data nfs rw,nofail,x-systemd.automount,_netdev 0 0
+```
+
+Verify everything attaches correctly without raising storage execution error flags:
+
+```bash
+# Flush mount targets tracking records to verify the automated layout structures link cleanly
+mount -a
+```
+
+# GPU Monitoring & NVIDIA Driver Deployment
+
+This guide outlines how to monitor integrated Intel graphics, install proprietary NVIDIA drivers on a Debian Trixie environment, configure the NVIDIA Container Toolkit for container workloads, and install system monitoring tools.
+
+## 1. Intel GPU Monitoring
+
+If your system uses an integrated Intel processor graphics chip, utilize the following diagnostic utilities to observe engine utilization in real time.
+
+```bash
+# Install the core diagnostic utility package
+apt install intel-gpu-tools -y
+
+# Launch the real-time engine utilization top monitor
+intel_gpu_top
+```
+## 2. NVIDIA Driver Installation (Debian Trixie)
+
+Follow these procedures to map the correct repositories, pull the kernel headers match matching your running kernel version, and compile the native proprietary kernel modules.
+
+### System Preparation & Repository Setup
+Ensure your package manager targets the required non-free tracking branches:
+
+```bash
+# Dynamic installation of matching kernel development source headers
+apt install linux-headers-$(uname -r) -y
+
+# Modify the repository sources layout map file
+nano /etc/apt/sources.list
+```
+
+Verify or append the following configurations to ensure `contrib`, `non-free`, and `non-free-firmware` tracking flags are explicitly active for Trixie:
+
+```text
+deb http://deb.debian.org/debian/ trixie main contrib non-free non-free-firmware
+deb http://security.debian.org/debian-security/ trixie-security contrib non-free main non-free-firmware
+deb http://deb.debian.org/debian/ trixie-updates non-free-firmware non-free contrib main
+```
+
+### Driver Verification & Assembly
+Query the hardware profiles to download and track the matching driver stack modules via Dynamic Kernel Module Support (DKMS):
+
+```bash
+# Update repository package metadata files definitions
+apt update
+
+# Deploy the hardware diagnostic detector script helper tool
+apt install nvidia-detect -y
+
+# Execute hardware trace diagnostic check to confirm matching package paths
+nvidia-detect
+
+# Deploy the primary proprietary graphics driver structure framework
+apt install nvidia-driver -y
+
+# Verify that the kernel drivers successfully registered and built against DKMS
+dkms status
+
+# Complete system reboot to initialize target graphics devices
+reboot
+```
+
+After rebooting, check that the operating system interfaces with the hardware accelerator components properly:
+
+```bash
+nvidia-smi
+```
+
+## 3. NVIDIA Container Toolkit Deployment
+
+Configure your host engine to pass physical NVIDIA graphics pipeline resources down into active container layers using pinned runtime dependency variants.
+
+### GPG Keyrings & Custom Package Source Profiles
+Incorporate the official secure distribution signatures to build direct application mapping indices:
+
+```bash
+# Ensure basic fetching dependencies exist locally
+sudo apt-get update && sudo apt-get install -y --no-install-recommends \
+   ca-certificates \
+   curl \
+   gnupg2
+
+# Construct the verified binary repository configuration path profile
+curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg \
+  && curl -s -L https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list | \
+    sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' | \
+    sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
+
+# Synchronize your package manager with the newly added repository sources
+sudo apt-get update
+```
+
+### Targeted Toolkit Version Installation
+Explicitly declare and lock down the runtime toolkit dependencies using the exact environment version definition argument (`1.19.1-1`):
+
+```bash
+# Define target system version parameter argument
+export NVIDIA_CONTAINER_TOOLKIT_VERSION=1.19.1-1
+
+# Deploy matching version-locked dependencies simultaneously
+sudo apt-get install -y \
+    nvidia-container-toolkit=\${NVIDIA_CONTAINER_TOOLKIT_VERSION} \
+    nvidia-container-toolkit-base=\${NVIDIA_CONTAINER_TOOLKIT_VERSION} \
+    libnvidia-container-tools=\${NVIDIA_CONTAINER_TOOLKIT_VERSION} \
+    libnvidia-container1=\${NVIDIA_CONTAINER_TOOLKIT_VERSION}
+```
+
+## 4. General System Monitoring
+
+Install an interactive process viewer to monitor CPU, memory, and running tasks alongside your GPU monitoring tools.
+
+```bash
+# Deploy the advanced interactive visual process status tracker tool
+apt install htop -y
+
+# Launch the system resource console viewer
+htop
 ```
